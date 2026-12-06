@@ -1,21 +1,52 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Categorias } from './categorias';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { of, throwError } from 'rxjs';
+import { vi } from 'vitest';
+import { CategoriasComponent } from './categorias';
+import { ForoService } from '../../../core/services/foro';
 
-describe('Categorias', () => {
-  let component: Categorias;
-  let fixture: ComponentFixture<Categorias>;
+describe('CategoriasComponent', () => {
+  let foroServiceMock: { getCategorias: ReturnType<typeof vi.fn> };
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [Categorias],
-    }).compileComponents();
+    foroServiceMock = {
+      getCategorias: vi.fn()
+    };
 
-    fixture = TestBed.createComponent(Categorias);
-    component = fixture.componentInstance;
-    await fixture.whenStable();
+    await TestBed.configureTestingModule({
+      imports: [CategoriasComponent],
+      providers: [
+        provideRouter([]),
+        { provide: ForoService, useValue: foroServiceMock }
+      ]
+    }).compileComponents();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('debe cargar las categorías al iniciar y actualizar el estado', () => {
+    const categoriasMock = [
+      { idCategoria: 1, nombreCategoria: 'Angular' },
+      { idCategoria: 2, nombreCategoria: 'Spring Boot' }
+    ];
+    foroServiceMock.getCategorias.mockReturnValue(of(categoriasMock));
+
+    const fixture = TestBed.createComponent(CategoriasComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.cargando()).toBe(false);
+    expect(component.categorias().length).toBe(2);
+    expect(component.errorMsg()).toBe('');
+  });
+
+  it('debe manejar error al cargar categorías y mostrar errorMsg', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    foroServiceMock.getCategorias.mockReturnValue(throwError(() => new Error('Error de red')));
+
+    const fixture = TestBed.createComponent(CategoriasComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.cargando()).toBe(false);
+    expect(component.errorMsg()).toContain('No se pudieron cargar las categorías');
   });
 });

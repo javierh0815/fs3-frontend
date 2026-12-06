@@ -1,4 +1,4 @@
-name: Deploy fs3-frontend to EC2
+name: Test, publish and deploy fs3-frontend to EC2
 
 on:
   push:
@@ -21,6 +21,17 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies and run unit tests
+        run: |
+          npm ci
+          npm test -- --watch=false
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
