@@ -15,7 +15,9 @@
     <h3>Nueva Categoría</h3>
     <form [formGroup]="categoriaForm" (ngSubmit)="crearCategoria()" class="inline-form">
       <div class="input-wrapper">
+        <label for="nombreCategoria" class="sr-only">Nombre de la categoría</label>
         <input
+          id="nombreCategoria"
           type="text"
           formControlName="nombreCategoria"
           placeholder="Nombre de la categoría (3 a 100 caracteres)"
@@ -34,10 +36,10 @@
       <table class="data-table">
         <thead>
           <tr>
-            <th>ID</th>
-            <th>Código</th>
-            <th>Nombre</th>
-            <th>Acciones</th>
+            <th scope="col">ID</th>
+            <th scope="col">Código</th>
+            <th scope="col">Nombre</th>
+            <th scope="col">Acciones</th>
           </tr>
         </thead>
         <tbody>
@@ -62,12 +64,12 @@
       <table class="data-table">
         <thead>
           <tr>
-            <th>Código</th>
-            <th>Usuario</th>
-            <th>Correo</th>
-            <th>Rol</th>
-            <th>Estado</th>
-            <th>Acciones</th>
+            <th scope="col">Código</th>
+            <th scope="col">Usuario</th>
+            <th scope="col">Correo</th>
+            <th scope="col">Rol</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Acciones</th>
           </tr>
         </thead>
         <tbody>

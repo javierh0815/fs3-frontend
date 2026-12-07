@@ -16,7 +16,9 @@
     <h3>Publicar nuevo tema</h3>
     <form [formGroup]="temaForm" (ngSubmit)="crearTema()" class="inline-form">
       <div class="input-wrapper">
+        <label for="temaTitulo" class="sr-only">Título del tema</label>
         <input
+          id="temaTitulo"
           type="text"
           formControlName="titulo"
           placeholder="Escribe el título del tema (5 a 100 caracteres)..."

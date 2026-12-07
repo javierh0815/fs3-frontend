@@ -56,7 +56,9 @@
   <section class="form-box">
     <h3>Agregar respuesta</h3>
     <form [formGroup]="comentarioForm" (ngSubmit)="publicarComentario()">
+      <label for="comentarioContenido" class="sr-only">Contenido del comentario</label>
       <textarea
+        id="comentarioContenido"
         rows="3"
         formControlName="contenido"
         placeholder="Escribe tu comentario (máximo 500 caracteres)..."

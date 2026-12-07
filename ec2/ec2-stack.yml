@@ -56,6 +56,47 @@ Conditions:
   CreateWalletBucket: !Equals [!Ref OracleWalletBucketName, '']
 
 Resources:
+  OracleWalletAccessLogsBucket:
+    Type: AWS::S3::Bucket
+    Condition: CreateWalletBucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      LoggingConfiguration:
+        DestinationBucketName: !Ref OracleWalletAccessLogsBucket
+        LogFilePrefix: self-access-logs/
+
+  OracleWalletAccessLogsBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Condition: CreateWalletBucket
+    Properties:
+      Bucket: !Ref OracleWalletAccessLogsBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: '*'
+            Action: 's3:*'
+            Resource:
+              - !GetAtt OracleWalletAccessLogsBucket.Arn
+              - !Sub '${OracleWalletAccessLogsBucket.Arn}/*'
+            Condition:
+              Bool:
+                aws:SecureTransport: 'false'
+
   OracleWalletBucket:
     Type: AWS::S3::Bucket
     Condition: CreateWalletBucket
@@ -76,6 +117,9 @@ Resources:
       OwnershipControls:
         Rules:
           - ObjectOwnership: BucketOwnerEnforced
+      LoggingConfiguration:
+        DestinationBucketName: !Ref OracleWalletAccessLogsBucket
+        LogFilePrefix: wallet-access-logs/
 
   OracleWalletBucketPolicy:
     Type: AWS::S3::BucketPolicy
@@ -257,6 +301,9 @@ Outputs:
   WalletBucketName:
     Description: Nombre del bucket S3 donde debes subir Wallet.zip.
     Value: !If [CreateWalletBucket, !Ref OracleWalletBucket, !Ref OracleWalletBucketName]
+  WalletLogsBucketName:
+    Description: Nombre del bucket S3 de logs de acceso.
+    Value: !If [CreateWalletBucket, !Ref OracleWalletAccessLogsBucket, 'N/A']
   WalletObjectKey:
     Description: Nombre del archivo en S3 (Wallet.zip).
     Value: !Ref OracleWalletObjectKey

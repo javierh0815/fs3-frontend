@@ -20,21 +20,21 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Set up Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
           cache: 'npm'
 
       - name: Install dependencies and run unit tests
         run: |
-          npm ci
+          npm ci --ignore-scripts
           npm test -- --watch=false
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
@@ -43,7 +43,7 @@ jobs:
 
       - name: Login to Amazon ECR
         id: login-ecr
-        uses: aws-actions/amazon-ecr-login@v2
+        uses: aws-actions/amazon-ecr-login@7290e214a610b32bc0eef81748948b6d466a8783 # v2
 
       - name: Build, tag, and push Docker image to Amazon ECR
         id: build-image
@@ -97,7 +97,7 @@ jobs:
             --instance-ids "${{ vars.EC2_INSTANCE_ID }}" \
             --document-name "AWS-RunShellScript" \
             --comment "Deploy fs3-frontend" \
-            --parameters "commands=[\"set -e\",\"aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $ECR_REGISTRY\",\"docker pull $ECR_REGISTRY/$ECR_REPOSITORY:latest\",\"docker rm -f $CONTAINER_NAME || true\",\"docker run -d --name $CONTAINER_NAME --restart unless-stopped -p 127.0.0.1:4200:80 $ECR_REGISTRY/$ECR_REPOSITORY:latest\",\"rm -f /etc/nginx/conf.d/*.conf\",\"echo $NGINX_B64 | base64 -d > /etc/nginx/conf.d/pet-app.conf\",\"nginx -t\",\"systemctl reload nginx\"]" \
+            --parameters "commands=[\"set -e\",\"aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $ECR_REGISTRY\",\"docker pull $ECR_REGISTRY/$ECR_REPOSITORY:latest\",\"docker rm -f $CONTAINER_NAME || true\",\"docker run -d --name $CONTAINER_NAME --restart unless-stopped -p 127.0.0.1:4200:8080 $ECR_REGISTRY/$ECR_REPOSITORY:latest\",\"rm -f /etc/nginx/conf.d/*.conf\",\"echo $NGINX_B64 | base64 -d > /etc/nginx/conf.d/pet-app.conf\",\"nginx -t\",\"systemctl reload nginx\"]" \
             --query "Command.CommandId" \
             --output text)
 
