@@ -10,8 +10,8 @@ RUN npm run build
 # ---- Etapa 2: servir con Nginx sin privilegios (no-root) ----
 FROM nginxinc/nginx-unprivileged:alpine
 
-COPY --chown=nginx:nginx nginx.conf /etc/nginx/conf.d/default.conf
-COPY --chown=nginx:nginx --from=build /app/dist/foro-frontend/browser /usr/share/nginx/html
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/dist/foro-frontend/browser /usr/share/nginx/html
 
 USER nginx
 
