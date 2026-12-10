@@ -36,7 +36,7 @@ export class LoginComponent {
     this.authService.login(this.loginForm.getRawValue()).subscribe({
       next: () => {
         this.cargando.set(false);
-        this.router.navigate(['/categorias']);
+        void this.router.navigate(['/categorias']);
       },
       error: (err) => {
         this.cargando.set(false);

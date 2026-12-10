@@ -16,6 +16,6 @@ export class NavbarComponent {
 
   cerrarSesion(): void {
     this.authService.logout();
-    this.router.navigate(['/login']);
+    void this.router.navigate(['/login']);
   }
 }
